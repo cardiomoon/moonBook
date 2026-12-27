@@ -3,6 +3,8 @@
 \name{mylatex}
 \alias{mylatex}
 \alias{mylatex.default}
+\alias{mylatex.data.frame}
+\alias{mylatex.mytable.df}
 \alias{mylatex.mytable}
 \alias{mylatex.cbind.mytable}
 \title{Exporting "cbind.mytable","mytable" to LaTeX format}
@@ -16,6 +18,22 @@ mylatex(
 )
 
 \method{mylatex}{default}(
+  myobj,
+  size = 5,
+  caption = NULL,
+  caption.placement = "top",
+  caption.position = "c"
+)
+
+\method{mylatex}{data.frame}(
+  myobj,
+  size = 5,
+  caption = NULL,
+  caption.placement = "top",
+  caption.position = "c"
+)
+
+\method{mylatex}{mytable.df}(
   myobj,
   size = 5,
   caption = NULL,
@@ -40,7 +58,7 @@ mylatex(
 )
 }
 \arguments{
-\item{myobj}{An object of class 'mytable'}
+\item{myobj}{An object of class 'mytable', 'cbind.mytable', 'mytable.df' or 'data.frame'}
 
 \item{size}{An integer indicating font size, defaulting is 5.}
 
@@ -62,6 +80,10 @@ Exporting "cbind.mytable","mytable" to LaTeX format
 \itemize{
 \item \code{mylatex(default)}: Exporting "cbind.mytable","mytable" to LaTeX format
 
+\item \code{mylatex(data.frame)}: Exporting "data.frame" to LaTeX format
+
+\item \code{mylatex(mytable.df)}: Exporting "mytable.df" to LaTeX format
+
 \item \code{mylatex(mytable)}: Exporting "cbind.mytable","mytable" to LaTeX format
 
 \item \code{mylatex(cbind.mytable)}: Exporting "cbind.mytable","mytable" to LaTeX format
@@ -73,4 +95,6 @@ out=mytable(sex~.,data=acs)
 mylatex(out)
 out1=mytable(sex+Dx~.,data=acs)
 mylatex(out1,size=6)
+mylatex(mytable(~age+Dx,data=acs))
+mylatex(head(iris))
 }

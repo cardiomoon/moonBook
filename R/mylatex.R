@@ -61,7 +61,7 @@ NULL
 #' Exporting "cbind.mytable","mytable" to LaTeX format
 #'
 #' Exporting "cbind.mytable","mytable" to LaTeX format
-#'@param myobj An object of class 'mytable'
+#'@param myobj An object of class 'mytable', 'cbind.mytable', 'mytable.df' or 'data.frame'
 #'@param size An integer indicating font size, defaulting is 5.
 #'@param caption A character
 #'@param caption.placement The caption will be have placed at the top of the table
@@ -78,6 +78,8 @@ NULL
 #' mylatex(out)
 #' out1=mytable(sex+Dx~.,data=acs)
 #' mylatex(out1,size=6)
+#' mylatex(mytable(~age+Dx,data=acs))
+#' mylatex(head(iris))
 mylatex=function(myobj,size=5,caption=NULL,caption.placement="top",
                  caption.position="c") UseMethod("mylatex")
 
@@ -88,6 +90,80 @@ mylatex.default=function(myobj,size=5,caption=NULL,caption.placement="top",
                          caption.position="c") {
 
     cat("mylatex function only applicable to data.frame, mytable or cbind.mytable\n")
+}
+
+
+#'@describeIn mylatex Exporting "data.frame" to LaTeX format
+#' @export
+mylatex.data.frame=function(myobj,size=5,caption=NULL,caption.placement="top",
+                            caption.position="c") {
+
+    if(identical(caption.placement,"bottom") | identical(caption.placement,"b"))
+        caption.placement="bottom"
+    else caption.placement="top"
+    if(identical(caption.position,"left")|identical(caption.position,"l"))
+        caption.position="l"
+    else if(identical(caption.position,"right")|identical(caption.position,"r"))
+        caption.position="r"
+    else caption.position="c"
+
+    if(!is.numeric(size)) size=5
+    else if(size<1 | size>10) size=5
+    Fontsize=c("tiny","scriptsize","footnotesize","small","normalsize",
+               "large","Large","LARGE","huge","Huge")
+
+    out=as.data.frame(lapply(myobj,function(x) {
+        x=as.character(x)
+        x[is.na(x)]=""
+        escapeLatex(x)
+    }),stringsAsFactors=FALSE)
+    cn=escapeLatex(colnames(myobj))
+    if(is.character(attr(myobj,"row.names"))) {
+        out=cbind(escapeLatex(rownames(myobj)),out)
+        cn=c("",cn)
+    }
+    captionrow=paste("\\multicolumn{",length(cn),"}{",caption.position,"}{",
+                     caption,"}\\\\ \n",sep="")
+
+    cat("\\begin{table}[!hbp]\n")
+    cat(paste("\\begin{",Fontsize[size],"}\n",sep=""))
+    cat(paste("\\begin{tabular}{l",strrep("c",length(cn)-1),"}\n",sep=""))
+    if(!is.null(caption) & caption.placement=="top") cat(captionrow)
+    cat("\\hline\n")
+    cat(paste(paste(cn,collapse=" & "),"\\\\ \n",sep=""))
+    cat("\\hline\n")
+    for(i in seq_len(nrow(out))){
+        cat(paste(paste(unlist(out[i,]),collapse=" & "),"\\\\ \n",sep=""))
+    }
+    cat("\\hline\n")
+    if(!is.null(caption) & caption.placement=="bottom") cat(captionrow)
+    cat("\\end{tabular}\n")
+    cat(paste("\\end{",Fontsize[size],"}\n",sep=""))
+    cat("\\end{table}\n")
+}
+
+
+#'@describeIn mylatex Exporting "mytable.df" to LaTeX format
+#' @export
+mylatex.mytable.df=function(myobj,size=5,caption=NULL,caption.placement="top",
+                            caption.position="c") {
+
+    out=as.data.frame(myobj)
+    class(out)="data.frame"
+    out=out[setdiff(colnames(out),"class")]
+    out$name=sub(" +$","",out$name)
+    colnames(out)[colnames(out)=="rate"]="missing(%)"
+    if(is.null(caption)) caption="Descriptive Statistics"
+    mylatex.data.frame(out,size=size,caption=caption,
+                       caption.placement=caption.placement,
+                       caption.position=caption.position)
+}
+
+
+# Escape special characters of LaTeX
+escapeLatex=function(string) {
+    string=gsub("([%&#_$])","\\\\\\1",string)
+    gsub("\u00b1","$\\pm$",string,fixed=TRUE)
 }
 
 
