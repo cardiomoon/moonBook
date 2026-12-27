@@ -1,7 +1,7 @@
 citHeader("To cite moonBook in publications, please use:")
 
-citEntry(entry = "book",
-  author = "Keon_Woong Moon",
+bibentry(bibtype = "Book",
+  author = person("Keon-Woong", "Moon"),
   title = "R statistics and graphs for medical papers",
   publisher = "Hannarae Seoul",
   year = "2015",
